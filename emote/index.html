@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix chat emotes · ICanHazChat Help</title>
+<meta name="description" content="A temporary fix for emotes that show up as text in ICanHazChat. Three steps for Chrome, Edge and Firefox on a computer.">
+<link rel="canonical" href="https://icanhazchat.help/emote/">
+<link rel="icon" href="/favicon-32.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14141a; color: #d5d2ce; font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 660px; margin: auto; padding: clamp(20px, 5vh, 55px) 20px 48px; }
+  a { color: #91c5f3; }
+  .home { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .home:hover { text-decoration: underline; }
+  h1, h2, strong { color: #faf7f1; }
+  h1 { font-size: clamp(34px, 6vw, 46px); letter-spacing: -.045em; line-height: 1.15; margin: 24px 0 12px; }
+  h2 { font-size: 20px; line-height: 1.4; margin: 0 0 6px; }
+  p { margin: 6px 0; }
+  .example { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 18px 0 28px; }
+  .example span { background: #24242e; padding: 8px 14px; border-radius: 14px 14px 14px 3px; }
+  .example b { color: #83e2ae; }
+  ol { list-style: none; padding: 0; counter-reset: step; }
+  li { position: relative; padding-left: 46px; margin-bottom: 26px; counter-increment: step; }
+  li::before { content: counter(step); position: absolute; left: 0; top: -1px; background: #20382f; color: #83e2ae; font-weight: bold; border-radius: 50%; width: 32px; line-height: 32px; text-align: center; }
+  button { font: inherit; font-weight: 700; cursor: pointer; padding: 12px 24px; border: 0; border-radius: 9px; background: #69d89c; color: #0c2519; }
+  button:hover { background: #89ebb6; }
+  :focus-visible { outline: 3px solid #91c5f3; outline-offset: 4px; }
+  details { margin-top: 10px; font-size: 15px; }
+  summary { color: #91c5f3; cursor: pointer; }
+  pre { padding: 14px; background: #0c0c10; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; font-size: 14px; }
+  kbd { display: inline-block; background: #282833; border: 1px solid #474752; border-bottom-width: 2px; border-radius: 5px; padding: 1px 7px; color: #faf7f1; font: 600 14px/1.6 system-ui, sans-serif; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; width: fit-content; margin-top: 12px; font-size: 15px; align-items: center; }
+  .result { color: #83e2ae; }
+  footer { border-top: 1px solid #393943; padding-top: 14px; color: #bbb8b3; font-size: 15px; }
+  @media (max-width: 490px) {
+    body { font-size: 16px; }
+    .example { gap: 6px; font-size: 14px; }
+    .example span { padding: 6px 8px; }
+    .keys { grid-template-columns: 1fr; gap: 4px; }
+    button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="/"><img src="/extension-logo.webp" width="32" height="32" alt="">ICanHazChat Help</a>
+  <h1>Fix chat emotes</h1>
+  <p>Seeing text where a smiley should be? Chat sometimes misses the space after an emote and reads the next words as part of its name.</p>
+  <div class="example"><span>Hey <b>:D</b> everyone</span> → <span>Hey 😄 everyone</span></div>
+  <ol>
+    <li>
+      <h2>Copy the fix</h2>
+      <p>This one line fixes how your room tab reads spaces. It lasts until you refresh or close the tab.</p>
+      <button id="copy" type="button">Copy emote fix</button>
+      <div id="status" role="status" class="result"></div>
+      <details id="source">
+        <summary>See the code and what it does</summary>
+        <p>It checks for the two broken space checks in the chat room’s emote function and replaces them in this tab. Only run console code you understand and trust.</p>
+        <pre><code id="fix" translate="no">(()=&gt;{const s=window.bw?.toString()||"";if(!s.includes('var u=t.indexOf(": /me ")')||!s.includes("t[b]!==u")||!s.includes("C===u||"))return "Fix not needed or parser changed";window.bw=Function("return ("+s.replace("t[b]!==u",'t[b]!==" "').replace("C===u||",'C===" "||')+")")();return "Emotes fixed"})()</code></pre>
+      </details>
+    </li>
+    <li>
+      <h2>Go back to your chat room tab</h2>
+      <p>On your computer, press these keys together to open the <strong>Console</strong>.</p>
+      <div class="keys">
+        <span>Chrome or Edge</span><span><kbd>Ctrl + Shift + J</kbd> or <kbd>⌘ + Option + J</kbd> on Mac</span>
+        <span>Firefox</span><span><kbd>Ctrl + Shift + K</kbd> or <kbd>⌘ + Option + K</kbd> on Mac</span>
+      </div>
+    </li>
+    <li>
+      <h2>Paste into the Console</h2>
+      <p>Click the blank line next to <strong>&gt;</strong> or <strong>»</strong> in the Console. Keep the code out of the chat box.</p>
+      <p>Press <kbd>Ctrl + V</kbd> (<kbd>⌘ + V</kbd> on Mac), then <kbd>Enter</kbd>.</p>
+      <p>When you see <strong class="result">Emotes fixed</strong>, close the Console. New messages should show emotes again.</p>
+    </li>
+  </ol>
+  <footer>
+    <details>
+      <summary>What if pasting is blocked?</summary>
+      <p>Close the Console if your browser warns you about pasting code. For now, try putting the emote at the end of your message.</p>
+    </details>
+    <details>
+      <summary>What does “Fix not needed or parser changed” mean?</summary>
+      <p>The code didn’t find the bug, so it made no changes. You may already have the fix, or the site may have updated its code.</p>
+    </details>
+  </footer>
+</main>
+<script>
+  const button = document.getElementById('copy');
+  const fix = document.getElementById('fix');
+  const feedback = document.getElementById('status');
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(fix.textContent);
+      feedback.textContent = 'Copied! Switch to your chat room tab.';
+    } catch {
+      document.getElementById('source').open = true;
+      window.getSelection().selectAllChildren(fix);
+      feedback.textContent = 'Code selected. Press Ctrl + C (⌘ + C on Mac) to copy.';
+    }
+  });
+</script>
+</body>
+</html>
