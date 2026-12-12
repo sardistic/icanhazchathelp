@@ -22,8 +22,8 @@
   .example span { background: #24242e; padding: 8px 14px; border-radius: 14px 14px 14px 3px; }
   .example b { color: #83e2ae; }
   ol { list-style: none; padding: 0; counter-reset: step; }
-  li { position: relative; padding-left: 46px; margin-bottom: 26px; counter-increment: step; }
-  li::before { content: counter(step); position: absolute; left: 0; top: -1px; background: #20382f; color: #83e2ae; font-weight: bold; border-radius: 50%; width: 32px; line-height: 32px; text-align: center; }
+  ol > li { position: relative; padding-left: 46px; margin-bottom: 26px; counter-increment: step; }
+  ol > li::before { content: counter(step); position: absolute; left: 0; top: -1px; background: #20382f; color: #83e2ae; font-weight: bold; border-radius: 50%; width: 32px; line-height: 32px; text-align: center; }
   button { font: inherit; font-weight: 700; cursor: pointer; padding: 12px 24px; border: 0; border-radius: 9px; background: #69d89c; color: #0c2519; }
   button:hover { background: #89ebb6; }
   :focus-visible { outline: 3px solid #91c5f3; outline-offset: 4px; }
@@ -33,6 +33,7 @@
   kbd { display: inline-block; background: #282833; border: 1px solid #474752; border-bottom-width: 2px; border-radius: 5px; padding: 1px 7px; color: #faf7f1; font: 600 14px/1.6 system-ui, sans-serif; }
   .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; width: fit-content; margin-top: 12px; font-size: 15px; align-items: center; }
   .result { color: #83e2ae; }
+  #warning { margin: 12px 0; padding: 8px 12px; border-left: 3px solid #e9ac54; background: #30271e; color: #ffdda8; font-size: 15px; }
   footer { border-top: 1px solid #393943; padding-top: 14px; color: #bbb8b3; font-size: 15px; }
   @media (max-width: 490px) {
     body { font-size: 16px; }
@@ -47,17 +48,18 @@
 <main>
   <a class="home" href="/"><img src="/extension-logo.webp" width="32" height="32" alt="">ICanHazChat Help</a>
   <h1>Fix chat emotes</h1>
-  <p>Seeing text where a smiley should be? Chat sometimes misses the space after an emote and reads the next words as part of its name.</p>
+  <p>Chat sometimes misses spaces around emotes and shows text instead.</p>
   <div class="example"><span>Hey <b>:D</b> everyone</span> → <span>Hey 😄 everyone</span></div>
   <ol>
     <li>
       <h2>Copy the fix</h2>
-      <p>This one line fixes how your room tab reads spaces. It lasts until you refresh or close the tab.</p>
-      <button id="copy" type="button">Copy emote fix</button>
+      <p>The fix lasts until you refresh or close the room tab.</p>
+      <p id="warning"><strong>Before you paste</strong> — Console code can steal private data or send messages as you. Only run code you understand and trust.</p>
+      <button id="copy" type="button" aria-describedby="warning">Copy emote fix</button>
       <div id="status" role="status" class="result"></div>
       <details id="source">
         <summary>See the code and what it does</summary>
-        <p>It checks for the two broken space checks in the chat room’s emote function and replaces them in this tab. Only run console code you understand and trust.</p>
+        <p>This line fixes two space checks in the room’s emote code.</p>
         <pre><code id="fix" translate="no">(()=&gt;{const s=window.bw?.toString()||"";if(!s.includes('var u=t.indexOf(": /me ")')||!s.includes("t[b]!==u")||!s.includes("C===u||"))return "Fix not needed or parser changed";window.bw=Function("return ("+s.replace("t[b]!==u",'t[b]!==" "').replace("C===u||",'C===" "||')+")")();return "Emotes fixed"})()</code></pre>
       </details>
     </li>
@@ -83,7 +85,16 @@
     </details>
     <details>
       <summary>What does “Fix not needed or parser changed” mean?</summary>
-      <p>The code didn’t find the bug, so it made no changes. You may already have the fix, or the site may have updated its code.</p>
+      <p>You may already have the fix, or the site’s code has changed.</p>
+    </details>
+    <details id="developer">
+      <summary>For the site developer — how to fix it</summary>
+      <p>In <code>scripts120726.js</code>, <code>bw()</code> compares characters to <code>u</code>, the numeric position of <code>/me</code>. Use a space in both comparisons.</p>
+      <ul>
+        <li>Change <code>t[b]!==u</code> to <code>t[b]!==" "</code> to end a custom emote at the next space.</li>
+        <li>Change <code>C===u</code> to <code>C===" "</code> to recognize a smiley after a space.</li>
+      </ul>
+      <p>Keep <code>u</code> for <code>/me</code>. Rebuild and test <code>Hi :facepalm everyone :)</code>. Both emotes should appear.</p>
     </details>
   </footer>
 </main>
