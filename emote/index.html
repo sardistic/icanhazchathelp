@@ -57,9 +57,9 @@
       <p id="warning"><strong>Before you paste</strong> — Console code can steal private data or send messages as you. Only run code you understand and trust.</p>
       <button id="copy" type="button" aria-describedby="warning">Copy emote fix</button>
       <div id="status" role="status" class="result"></div>
-      <details id="source">
-        <summary>See the code and what it does</summary>
-        <p>This line fixes two space checks in the room’s emote code.</p>
+      <details id="source" open>
+        <summary>Copy manually</summary>
+        <p>Click the code to select it all, then press <kbd>Ctrl + C</kbd> (<kbd>⌘ + C</kbd> on Mac).</p>
         <pre><code id="fix" translate="no">(()=&gt;{const s=window.bw?.toString()||"";if(!s.includes('var u=t.indexOf(": /me ")')||!s.includes("t[b]!==u")||!s.includes("C===u||"))return "Fix not needed or parser changed";window.bw=Function("return ("+s.replace("t[b]!==u",'t[b]!==" "').replace("C===u||",'C===" "||')+")")();return "Emotes fixed"})()</code></pre>
       </details>
     </li>
@@ -102,13 +102,17 @@
   const button = document.getElementById('copy');
   const fix = document.getElementById('fix');
   const feedback = document.getElementById('status');
+  function selectCode() {
+    window.getSelection().selectAllChildren(fix);
+  }
+  fix.parentElement.addEventListener('click', selectCode);
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(fix.textContent);
       feedback.textContent = 'Copied! Switch to your chat room tab.';
     } catch {
       document.getElementById('source').open = true;
-      window.getSelection().selectAllChildren(fix);
+      selectCode();
       feedback.textContent = 'Code selected. Press Ctrl + C (⌘ + C on Mac) to copy.';
     }
   });
